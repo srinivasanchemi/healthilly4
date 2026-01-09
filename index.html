@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Healthilly India – Smart Pharma</title>
+
+<style>
+body{margin:0;font-family:Arial;background:linear-gradient(120deg,#4facfe,#00f2fe);}
+header{background:#fff;padding:10px 20px;display:flex;gap:15px;align-items:center;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+header img{height:45px}
+header h1{margin:0;color:#ff7a00}
+
+.page{display:none;padding:20px}
+.page.active{display:block}
+
+.card{background:#fff;max-width:1100px;margin:30px auto;padding:30px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+
+button{width:100%;padding:12px;margin-top:10px;border:none;background:#4facfe;color:#fff;border-radius:8px;font-size:15px;cursor:pointer}
+button:hover{background:#00c6ff}
+
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+
+.safe{background:#4caf50;color:#fff;padding:4px 8px;border-radius:4px}
+
+/* BLINKING WARNING EFFECT */
+@keyframes blink {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+.warning{background:#ffa500;color:#fff;padding:4px 8px;border-radius:4px;animation: blink 1s infinite;}
+
+.expired{background:#ff4d4d;color:#fff;padding:4px 8px;border-radius:4px}
+
+input,select{width:100%;padding:10px;margin:6px 0}
+video{width:100%;border-radius:10px}
+.clickable{cursor:pointer;color:#0066cc;text-decoration:underline}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="healthilly.png">
+  <h1>Healthilly India</h1>
+</header>
+
+<div id="landing" class="page active">
+  <div class="card">
+    <h2>Smart Pharma System</h2>
+    <button onclick="go('customerDashboard')">Customer Login</button>
+    <button onclick="go('qrScan')">Scan QR Code</button>
+    <button onclick="go('pharmacyDashboard')">Pharmacy Login</button>
+  </div>
+</div>
+
+<div id="customerDashboard" class="page">
+  <div class="card">
+    <h2>Customer Medicines</h2>
+    <table id="custTable">
+      <tr>
+        <th>Medicine</th><th>Batch</th><th>Expiry</th><th>Status</th><th>Order</th>
+      </tr>
+      <tr>
+        <td class="clickable" onclick="openMedicineDetails('Paracetamol')">Paracetamol</td>
+        <td>B102</td><td>2026</td><td><span class="safe">Safe</span></td>
+        <td><button onclick="openCustomerOrder('Paracetamol')">Order</button></td>
+      </tr>
+      <tr>
+        <td class="clickable" onclick="openMedicineDetails('Amoxicillin')">Amoxicillin</td>
+        <td>A221</td><td>2025</td><td><span class="warning">Near Expiry</span></td>
+        <td><button onclick="openCustomerOrder('Amoxicillin')">Order</button></td>
+      </tr>
+      <tr>
+        <td class="clickable" onclick="openMedicineDetails('Azithromycin')">Azithromycin</td>
+        <td>Z505</td><td>2026</td><td><span class="safe">Safe</span></td>
+        <td><button onclick="openCustomerOrder('Azithromycin')">Order</button></td>
+      </tr>
+    </table>
+    <button onclick="go('landing')">Logout</button>
+  </div>
+</div>
+
+<div id="qrScan" class="page">
+  <div class="card">
+    <h2>Scan Medicine QR</h2>
+    <video id="video" autoplay></video>
+    <p>Scanning…</p>
+  </div>
+</div>
+
+<div id="qrResult" class="page">
+  <div class="card">
+    <h2>Scanned Medicine</h2>
+    <p><b>Name:</b> <span id="qrName"></span></p>
+    <p><b>Batch:</b> <span id="qrBatch"></span></p>
+    <p><b>MFG:</b> <span id="qrMfg"></span></p>
+    <p><b>EXP:</b> <span id="qrExp"></span></p>
+    <p><b>Status:</b> <span id="qrStatus"></span></p>
+
+    <button onclick="openMedicineDetails(currentMedicine)">I am having the medicine</button>
+    <button onclick="openAddMedicine()">Add Medicine</button>
+  </div>
+</div>
+
+<div id="addMedicine" class="page">
+  <div class="card">
+    <h2>Add Medicine</h2>
+    <p><b>Medicine:</b> <span id="addName"></span></p>
+    <p><b>Batch:</b> <span id="addBatch"></span></p>
+    <p><b>MFG:</b> <span id="addMfg"></span></p>
+    <p><b>EXP:</b> <span id="addExp"></span></p>
+
+    <label>Quantity</label>
+    <select id="addQty">
+      <option>10</option><option>20</option><option>30</option>
+    </select>
+
+    <button onclick="confirmAdd()">Add</button>
+  </div>
+</div>
+
+<div id="medicineDetails" class="page">
+  <div class="card">
+    <h2 id="medTitle"></h2>
+    <p><b>Batch:</b> <span id="medBatch"></span></p>
+    <p><b>MFG:</b> <span id="medMfg"></span></p>
+    <p><b>EXP:</b> <span id="medExp"></span></p>
+
+    <button onclick="go('dosage')">Dosage Reminder</button>
+    <button onclick="openCustomerOrder(currentMedicine)">Order Online</button>
+    <button onclick="go('customerDashboard')">Back</button>
+  </div>
+</div>
+
+<div id="dosage" class="page">
+  <div class="card">
+    <h2>Dosage Reminder</h2>
+    <table>
+      <tr><th>Time</th><th>Status</th><th>Action</th></tr>
+      <tr id="d1" class="expired">
+        <td>8:00 AM</td><td>Overdue</td>
+        <td><button onclick="takeDose('d1')">Take</button></td>
+      </tr>
+      <tr id="d2" class="warning">
+        <td>2:00 PM</td><td>Due Soon</td>
+        <td><button onclick="takeDose('d2')">Take</button></td>
+      </tr>
+      <tr id="d3">
+        <td>8:00 PM</td><td>Upcoming</td>
+        <td><button onclick="takeDose('d3')">Take</button></td>
+      </tr>
+    </table>
+    <p>Tablets Remaining: <b><span id="tabletCount">10</span></b></p>
+    <button onclick="go('medicineDetails')">Back</button>
+  </div>
+</div>
+
+<div id="customerOrder" class="page">
+  <div class="card">
+    <h2>Order Medicine</h2>
+
+    <label>Medicine</label>
+    <select id="custMed" onchange="custMedChange()"></select>
+
+    <label>Batch</label>
+    <select id="custBatch"></select>
+
+    <label>Rate</label>
+    <input id="custRate" readonly>
+
+    <label>Quantity</label>
+    <input type="number" id="custQty" value="1" oninput="custTotal()">
+
+    <p>Total: ₹<span id="custTotalDisplay">0</span></p>
+
+    <label>Payment</label>
+    <select>
+      <option>UPI</option>
+      <option>Card</option>
+      <option>Cash on Delivery</option>
+    </select>
+
+    <button onclick="alert('Order placed successfully')">Place Order</button>
+    <button onclick="go('customerDashboard')">Back</button>
+  </div>
+</div>
+
+<div id="pharmacyDashboard" class="page">
+  <div class="card">
+    <h2>Pharmacy Dashboard</h2>
+    <table>
+      <tr><th>Medicine</th><th>Batch</th><th>EXP</th><th>Qty</th></tr>
+      <tr><td>Paracetamol</td><td>B102</td><td>2026</td><td>120</td></tr>
+      <tr><td>Amoxicillin</td><td>A221</td><td>2025</td><td>60</td></tr>
+      <tr><td>Azithromycin</td><td>Z505</td><td>2026</td><td>45</td></tr>
+    </table>
+
+    <button onclick="go('stockInput')">Add Stock</button>
+    <button onclick="go('sales')">Generate Invoice</button>
+    <button onclick="go('landing')">Logout</button>
+  </div>
+</div>
+
+<div id="stockInput" class="page">
+  <div class="card">
+    <h2>Add Stock</h2>
+    <input placeholder="Medicine Name">
+    <input placeholder="Batch">
+    <input placeholder="MFG">
+    <input placeholder="EXP">
+    <input placeholder="Quantity">
+    <button onclick="alert('Stock added')">Submit</button>
+    <button onclick="go('pharmacyDashboard')">Back</button>
+  </div>
+</div>
+
+<div id="sales" class="page">
+  <div class="card">
+    <h2>Generate Invoice</h2>
+    <input placeholder="Customer ID">
+    <input placeholder="Medicine">
+    <input placeholder="Batch">
+    <input placeholder="Rate">
+    <input placeholder="Quantity">
+    <button onclick="alert('Invoice generated')">Generate</button>
+    <button onclick="go('pharmacyDashboard')">Back</button>
+  </div>
+</div>
+
+<script>
+let currentMedicine='',tabletCount=10,stream;
+// ADDED AZITHROMYCIN TO DATA OBJECT
+const data={
+ Paracetamol:{batch:'B102',mfg:'2024',exp:'2026',status:'safe',rate:30},
+ Amoxicillin:{batch:'A221',mfg:'2023',exp:'2025',status:'warning',rate:80},
+ Azithromycin:{batch:'Z505',mfg:'2024',exp:'2026',status:'safe',rate:120}
+};
+
+function go(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ if(id==='qrScan') startScan();
+}
+
+function startScan(){
+ navigator.mediaDevices.getUserMedia({video:true}).then(s=>{
+  stream=s;video.srcObject=s;
+  setTimeout(()=>{stopScan();showQRResult('Paracetamol')},3000);
+ }).catch(err => {
+   console.log("Camera blocked or not found, simulating scan...");
+   setTimeout(()=>{showQRResult('Paracetamol')},2000);
+ });
+}
+function stopScan(){if(stream)stream.getTracks().forEach(t=>t.stop());}
+
+function showQRResult(m){
+ currentMedicine=m;
+ qrName.innerText=m;
+ qrBatch.innerText=data[m].batch;
+ qrMfg.innerText=data[m].mfg;
+ qrExp.innerText=data[m].exp;
+ qrStatus.innerHTML=`<span class="${data[m].status}">${data[m].status}</span>`;
+ go('qrResult');
+}
+
+function openAddMedicine(){
+ addName.innerText=currentMedicine;
+ addBatch.innerText=data[currentMedicine].batch;
+ addMfg.innerText=data[currentMedicine].mfg;
+ addExp.innerText=data[currentMedicine].exp;
+ go('addMedicine');
+}
+
+function confirmAdd(){
+ const row=document.createElement('tr');
+ row.innerHTML=`
+  <td class="clickable" onclick="openMedicineDetails('${currentMedicine}')">${currentMedicine}</td>
+  <td>${data[currentMedicine].batch}</td>
+  <td>${data[currentMedicine].exp}</td>
+  <td><span class="${data[currentMedicine].status}">${data[currentMedicine].status}</span></td>
+  <td><button onclick="openCustomerOrder('${currentMedicine}')">Order</button></td>
+ `;
+ custTable.appendChild(row);
+ go('customerDashboard');
+}
+
+function openMedicineDetails(m){
+ currentMedicine=m;
+ medTitle.innerText=m;
+ medBatch.innerText=data[m].batch;
+ medMfg.innerText=data[m].mfg;
+ medExp.innerText=data[m].exp;
+ go('medicineDetails');
+}
+
+function takeDose(id){
+ if(tabletCount<=0)return;
+ tabletCount--;
+ document.getElementById('tabletCount').innerText=tabletCount;
+ const row=document.getElementById(id);
+ row.className='safe';
+ row.cells[1].innerText='Taken';
+}
+
+function openCustomerOrder(m){
+ go('customerOrder');
+ custMed.innerHTML=Object.keys(data).map(x=>`<option value="${x}" ${x===m?'selected':''}>${x}</option>`).join('');
+ custMedChange();
+}
+
+function custMedChange(){
+ const m=custMed.value;
+ if(data[m]){
+    custRate.value=data[m].rate;
+    custBatch.innerHTML=`<option>${data[m].batch}</option>`;
+    custTotal();
+ }
+}
+
+function custTotal(){
+ const total = custQty.value * custRate.value;
+ document.getElementById('custTotalDisplay').innerText = total;
+}
+</script>
+
+</body>
+</html>
